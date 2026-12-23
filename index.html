@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ボタンあそび</title>
+<meta name="claude:search" content="One-button play: a set of simple cause-and-effect games (fireworks, balloon, bicycle). Tap anywhere on the screen, or press any key or a connected switch button, to make something happen. Dark, colorful, large shapes. Also known as a switch-accessible toy or single-switch games.">
+<meta name="theme-color" content="#05071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ボタンあそび">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#05071a;--ink:#fff;--soft:#aab3d6;--y:#ffcc33;--p:#ff6b8b;--c:#6ee0ff;--panel:#121838;--line:#2a3366}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+#stage{position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#menu{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--bg);-webkit-user-select:none}
+#menu h1{margin:0 0 4px;font-size:clamp(26px,5vw,40px);letter-spacing:.04em}
+#menu p{margin:0 0 18px;color:var(--soft);font-size:14px}
+#tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:720px}
+.tile{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 8px;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:132px;justify-content:center}
+.tile:active{transform:scale(.96);border-color:var(--y)}
+.tile .ic{font-size:54px;line-height:1}
+.tile .nm{font-size:20px;font-weight:700}
+#gear{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:58px;height:58px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--soft);font-size:26px;position:fixed;overflow:hidden}
+#ver{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);font-size:12px;color:rgba(255,255,255,.45);pointer-events:none}
+#gear i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--y)}
+#back{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,14,40,.55);color:#fff;font-size:26px;display:none;z-index:5}
+#set{position:fixed;inset:0;background:rgba(5,7,26,.97);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:none;z-index:10;-webkit-user-select:text;user-select:text}
+#set *{-webkit-user-select:text;user-select:text}
+#set .stt{font-size:24px;margin:0 0 6px}
+.box{border:2px solid var(--line);border-radius:20px;padding:14px 14px 16px;margin:16px 0;background:rgba(255,255,255,.03)}
+.box.com{border-color:var(--y)}
+.box.gm{border-color:#5a6fd0}
+.box>h2{font-size:19px;margin:0 0 8px}
+#set h3{font-size:16px;margin:22px 0 8px;color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.slot img,.slot .ph{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#1c2350;flex:none}
+.btn{display:inline-block;border:1.5px solid var(--line);background:#1a2150;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+.btn.on{border-color:#ff5577;background:#4a1626}
+.btn.y{background:var(--y);color:#222;border-color:var(--y);font-weight:700}
+.btn input{display:none}
+#set input[type=text],#set select{background:#0b1030;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:15px;min-width:0;max-width:100%}
+#set input[type=text]{width:140px}
+.note{color:var(--soft);font-size:13px;line-height:1.5;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#222a5a;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:20;max-width:90vw}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<button id="back" aria-label="back">←</button>
+<div id="menu">
+  <h1 id="ttl"></h1>
+  <p id="sub"></p>
+  <div id="tiles"></div>
+</div>
+<div id="ver">2026.12.23 版</div>
+<button id="gear" aria-label="settings">⚙<i></i></button>
+<div id="set"></div>
+<div id="toast"></div>
+<script src="core.js"></script>
+<script src="hanabi.js"></script>
+<script src="balloon.js"></script>
+<script src="balloonvs.js"></script>
+<script src="bike.js"></script>
+<script>Core.boot();</script>
+</body>
+</html>
